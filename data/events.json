@@ -140,16 +140,6 @@
     "timeUnknown": false
   },
   {
-    "id": "lotte-201210016922014-25035",
-    "theater": "LOTTECINEMA",
-    "title": "아름다운 초저녁달",
-    "startDate": "2026-11-24 11:00:00",
-    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
-    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202611/25035_201_1.jpg",
-    "category": "무비싸다구",
-    "timeUnknown": false
-  },
-  {
     "id": "cgv-202611201946",
     "theater": "CGV",
     "title": "슬픈 열대",
@@ -366,6 +356,86 @@
     "startDate": "2026-11-30 16:00:00",
     "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202611261973",
     "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1126/15c4223733cf4e90978ea367659e60ad.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25035",
+    "theater": "LOTTECINEMA",
+    "title": "아름다운 초저녁달",
+    "startDate": "2026-11-30 16:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202611/25035_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "mega-21780",
+    "theater": "MEGABOX",
+    "title": "폴2: 데드포인트",
+    "startDate": "2026-11-30 16:30:00",
+    "url": "https://megabox.co.kr/event/detail?eventNo=21780",
+    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/11/03/eoe95ZDZYxNp5nKqXIVcxLAAkqoihBwJ.jpg",
+    "category": "빵원티켓",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202611261974",
+    "theater": "CGV",
+    "title": "폴2: 데드포인트",
+    "startDate": "2026-12-01 11:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202611261974",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1126/e6b3ff326d224ddfa8f5fa203cb60bf4.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "mega-21786",
+    "theater": "MEGABOX",
+    "title": "슬픈 열대",
+    "startDate": "2026-12-01 11:30:00",
+    "url": "https://megabox.co.kr/event/detail?eventNo=21786",
+    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/11/30/tiNjTTm7kHn6mYPdIZ20ExrMCNnxioX3.jpg",
+    "category": "빵원티켓",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202611262238",
+    "theater": "CGV",
+    "title": "진격의 거인: 자유의 날개",
+    "startDate": "2026-12-01 12:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202611262238",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1126/7925401a496b4a8ea1c9835c7bf1f80c.png",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202611262239",
+    "theater": "CGV",
+    "title": "아기상어 크리스마스 스페셜: 산타 선발 대회",
+    "startDate": "2026-12-01 14:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202611262239",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1126/23603dbf70f34139af673715abbd91ed.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-24754",
+    "theater": "LOTTECINEMA",
+    "title": "폴2: 데드포인트",
+    "startDate": "2026-12-01 14:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202609/24754_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202611262061",
+    "theater": "CGV",
+    "title": "완벽한 초대",
+    "startDate": "2026-12-01 16:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202611262061",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1126/5b83e35cd2e9482194af3fcf86db8239.jpg",
     "category": "서프라이즈쿠폰",
     "timeUnknown": false
   }
