@@ -40,16 +40,6 @@
     "timeUnknown": false
   },
   {
-    "id": "mega-21711",
-    "theater": "MEGABOX",
-    "title": "[블랙 프라이데이] '스폰지밥 무비 뷰어 컵' 선착순 빵원굿즈 ➕",
-    "startDate": "2026-11-27 12:00:00",
-    "url": "https://megabox.co.kr/event/detail?eventNo=21711",
-    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/11/20/djyWFMEL3mbxnr94EjzYtxBHs6ZgMnKe.jpg",
-    "category": "빵원굿즈",
-    "timeUnknown": false
-  },
-  {
     "id": "mega-21766",
     "theater": "MEGABOX",
     "title": "머지않아, 이별입니다",
@@ -237,6 +227,36 @@
     "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
     "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202611/25258_201_1.jpg",
     "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202611262062",
+    "theater": "CGV",
+    "title": "마더 민: 붉은 마녀",
+    "startDate": "2026-12-04 11:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202611262062",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1127/3edf07aadcfc433f97ca0b96b5cf1e7c.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25143",
+    "theater": "LOTTECINEMA",
+    "title": "완벽한 집",
+    "startDate": "2026-12-04 11:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202611/25143_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "mega-21812",
+    "theater": "MEGABOX",
+    "title": "뉘른베르크",
+    "startDate": "2026-12-04 14:30:00",
+    "url": "https://megabox.co.kr/event/detail?eventNo=21812",
+    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/03/beTOmlC1uDmPHGVNEDUyJS2Ohkp0kCBB.jpg",
+    "category": "빵원티켓",
     "timeUnknown": false
   }
 ]
