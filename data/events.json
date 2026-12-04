@@ -250,6 +250,16 @@
     "timeUnknown": false
   },
   {
+    "id": "mega-21830",
+    "theater": "MEGABOX",
+    "title": "[블랙 프라이데이] '주토피아 캐릭터 롱컵' 선착순 빵원굿즈 ➕",
+    "startDate": "2026-12-04 12:00:00",
+    "url": "https://megabox.co.kr/event/detail?eventNo=21830",
+    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/04/GC0aazFGEwpZlkA2MZbzzC5WzaVxsrcy.jpg",
+    "category": "빵원굿즈",
+    "timeUnknown": false
+  },
+  {
     "id": "mega-21812",
     "theater": "MEGABOX",
     "title": "뉘른베르크",
@@ -257,6 +267,86 @@
     "url": "https://megabox.co.kr/event/detail?eventNo=21812",
     "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/03/beTOmlC1uDmPHGVNEDUyJS2Ohkp0kCBB.jpg",
     "category": "빵원티켓",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25230",
+    "theater": "LOTTECINEMA",
+    "title": "머지않아, 이별입니다",
+    "startDate": "2026-12-07 11:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202612/25230_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "mega-21831",
+    "theater": "MEGABOX",
+    "title": "헝거게임 50번째 추첨의 날",
+    "startDate": "2026-12-07 11:30:00",
+    "url": "https://megabox.co.kr/event/detail?eventNo=21831",
+    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/04/qspG8sGO8bGaSWF6pkS22BTv7cru0BLS.jpg",
+    "category": "빵원티켓",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202612042094",
+    "theater": "CGV",
+    "title": "청어",
+    "startDate": "2026-12-07 12:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202612042094",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1204/34b42c6058484a88bab3e9100790ea21.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202612042173",
+    "theater": "CGV",
+    "title": "슬픈 열대",
+    "startDate": "2026-12-07 14:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202612042173",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1204/9024ecfb80de460bbc5b869a16b93660.png",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25279",
+    "theater": "LOTTECINEMA",
+    "title": "미션산타",
+    "startDate": "2026-12-07 14:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202612/25279_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "mega-21832",
+    "theater": "MEGABOX",
+    "title": "머지않아, 이별입니다",
+    "startDate": "2026-12-07 14:30:00",
+    "url": "https://megabox.co.kr/event/detail?eventNo=21832",
+    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/04/Rt47h31KCBZpZdH38DvNXioZtmKh2pmb.jpg",
+    "category": "빵원티켓",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202612042095",
+    "theater": "CGV",
+    "title": "아기상어 크리스마스 스페셜: 산타 선발 대회",
+    "startDate": "2026-12-07 16:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202612042095",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1204/0ca051aa62f444259ca433e85a8a1aaa.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25014",
+    "theater": "LOTTECINEMA",
+    "title": "헝거게임 50번째 추첨의 날",
+    "startDate": "2026-12-07 16:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202611/25014_201_1.jpg",
+    "category": "무비싸다구",
     "timeUnknown": false
   }
 ]
