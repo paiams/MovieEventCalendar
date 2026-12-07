@@ -328,5 +328,45 @@
     "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202611/25014_201_1.jpg",
     "category": "무비싸다구",
     "timeUnknown": false
+  },
+  {
+    "id": "mega-21838",
+    "theater": "MEGABOX",
+    "title": "슬픈 열대",
+    "startDate": "2026-12-08 11:30:00",
+    "url": "https://megabox.co.kr/event/detail?eventNo=21838",
+    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/07/0NASI16pTKtEKiyD3kbKIup7cIgrfPMd.jpg",
+    "category": "빵원티켓",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202612042272",
+    "theater": "CGV",
+    "title": "머지않아, 이별입니다",
+    "startDate": "2026-12-08 14:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202612042272",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1204/26d138b7101d4e92b9e2770d3f617ac4.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202612042174",
+    "theater": "CGV",
+    "title": "행잉록에서의 소풍: 디렉터스 컷",
+    "startDate": "2026-12-08 16:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202612042174",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1204/47ba1e4a7f00457787931a227d9f0393.png",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25174",
+    "theater": "LOTTECINEMA",
+    "title": "슬픈 열대",
+    "startDate": "2026-12-08 16:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202611/25174_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
   }
 ]
