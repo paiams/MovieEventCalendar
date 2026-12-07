@@ -50,16 +50,6 @@
     "timeUnknown": false
   },
   {
-    "id": "cgv-202611262237",
-    "theater": "CGV",
-    "title": "슬픈 열대",
-    "startDate": "2026-11-30 11:00:00",
-    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202611262237",
-    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1126/05d9ebf7056c481692924979bb4c1b24.png",
-    "category": "서프라이즈쿠폰",
-    "timeUnknown": false
-  },
-  {
     "id": "lotte-201210016922014-25230",
     "theater": "LOTTECINEMA",
     "title": "머지않아, 이별입니다",
@@ -130,16 +120,6 @@
     "timeUnknown": false
   },
   {
-    "id": "mega-21786",
-    "theater": "MEGABOX",
-    "title": "슬픈 열대",
-    "startDate": "2026-12-01 11:30:00",
-    "url": "https://megabox.co.kr/event/detail?eventNo=21786",
-    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/11/30/tiNjTTm7kHn6mYPdIZ20ExrMCNnxioX3.jpg",
-    "category": "빵원티켓",
-    "timeUnknown": false
-  },
-  {
     "id": "cgv-202611262238",
     "theater": "CGV",
     "title": "진격의 거인: 자유의 날개",
@@ -157,16 +137,6 @@
     "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202611262239",
     "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1126/23603dbf70f34139af673715abbd91ed.jpg",
     "category": "서프라이즈쿠폰",
-    "timeUnknown": false
-  },
-  {
-    "id": "lotte-201210016922014-24754",
-    "theater": "LOTTECINEMA",
-    "title": "폴2: 데드포인트",
-    "startDate": "2026-12-01 14:00:00",
-    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
-    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202609/24754_201_1.jpg",
-    "category": "무비싸다구",
     "timeUnknown": false
   },
   {
