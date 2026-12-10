@@ -200,6 +200,26 @@
     "timeUnknown": false
   },
   {
+    "id": "mega-21858",
+    "theater": "MEGABOX",
+    "title": "[블랙 프라이데이] '프로젝트 헤일메리' 팝콘버켓 선착순 빵원굿즈 ➕",
+    "startDate": "2026-12-10 00:00:00",
+    "url": "https://megabox.co.kr/event/detail?eventNo=21858",
+    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/10/SliJd9ewdsNgNQwjIAlgGAvHF0sH9Btc.jpg",
+    "category": "빵원굿즈",
+    "timeUnknown": true
+  },
+  {
+    "id": "mega-21864",
+    "theater": "MEGABOX",
+    "title": "폴2: 데드포인트",
+    "startDate": "2026-12-10 14:30:00",
+    "url": "https://megabox.co.kr/event/detail?eventNo=21864",
+    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/10/OEnR3wLqW8ZadtIpBUHCczuOmzyjhhNY.jpg",
+    "category": "빵원티켓",
+    "timeUnknown": false
+  },
+  {
     "id": "mega-21854",
     "theater": "MEGABOX",
     "title": "완벽한 집",
