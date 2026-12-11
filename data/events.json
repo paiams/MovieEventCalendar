@@ -50,36 +50,6 @@
     "timeUnknown": false
   },
   {
-    "id": "lotte-201210016922014-25143",
-    "theater": "LOTTECINEMA",
-    "title": "완벽한 집",
-    "startDate": "2026-12-04 11:00:00",
-    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
-    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202611/25143_201_1.jpg",
-    "category": "무비싸다구",
-    "timeUnknown": false
-  },
-  {
-    "id": "mega-21830",
-    "theater": "MEGABOX",
-    "title": "[블랙 프라이데이] '주토피아 캐릭터 롱컵' 선착순 빵원굿즈 ➕",
-    "startDate": "2026-12-04 12:00:00",
-    "url": "https://megabox.co.kr/event/detail?eventNo=21830",
-    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/04/GC0aazFGEwpZlkA2MZbzzC5WzaVxsrcy.jpg",
-    "category": "빵원굿즈",
-    "timeUnknown": false
-  },
-  {
-    "id": "mega-21812",
-    "theater": "MEGABOX",
-    "title": "뉘른베르크",
-    "startDate": "2026-12-04 14:30:00",
-    "url": "https://megabox.co.kr/event/detail?eventNo=21812",
-    "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/03/beTOmlC1uDmPHGVNEDUyJS2Ohkp0kCBB.jpg",
-    "category": "빵원티켓",
-    "timeUnknown": false
-  },
-  {
     "id": "lotte-201210016922014-25230",
     "theater": "LOTTECINEMA",
     "title": "머지않아, 이별입니다",
