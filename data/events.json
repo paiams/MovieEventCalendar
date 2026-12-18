@@ -128,5 +128,25 @@
     "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1210/1af8e7ed54d54e258674e231b16d190f.jpg",
     "category": "서프라이즈쿠폰",
     "timeUnknown": false
+  },
+  {
+    "id": "cgv-202612182742",
+    "theater": "CGV",
+    "title": "앵그리버드 3: 버드 아일랜드를 지켜라!",
+    "startDate": "2026-12-21 12:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202612182742",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1218/6d10e3e0f3e940068da9d2a1e7ef1864.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202612182545",
+    "theater": "CGV",
+    "title": "지우러 가는 길",
+    "startDate": "2026-12-21 14:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202612182545",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1218/b400057bacda46ef804c9e0c3f50b8cf.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
   }
 ]
