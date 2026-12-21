@@ -148,5 +148,35 @@
     "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1218/b400057bacda46ef804c9e0c3f50b8cf.jpg",
     "category": "서프라이즈쿠폰",
     "timeUnknown": false
+  },
+  {
+    "id": "cgv-202612182640",
+    "theater": "CGV",
+    "title": "신병 더 무비: 군병원에 귀신이 산다",
+    "startDate": "2026-12-21 15:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202612182640",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1218/c5314ca63fd9411799c742a6d4701533.jpg",
+    "category": "스피드쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202612182546",
+    "theater": "CGV",
+    "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스",
+    "startDate": "2026-12-22 12:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202612182546",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1218/67eb2a7391b64150ac66cfef1e46149c.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
+  },
+  {
+    "id": "cgv-202612182641",
+    "theater": "CGV",
+    "title": "실연당한 사람들을 위한 일곱 시 조찬모임",
+    "startDate": "2026-12-22 16:00:00",
+    "url": "https://cgv.co.kr/evt/eventDetail?evntNo=202612182641",
+    "imageUrl": "https://cdn.cgv.co.kr/cgvpomscontent/ips/evnt/2026/1218/ac030dda45ce4125b915d165991f4aea.jpg",
+    "category": "서프라이즈쿠폰",
+    "timeUnknown": false
   }
 ]
