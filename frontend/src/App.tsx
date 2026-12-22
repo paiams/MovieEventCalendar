@@ -1,14 +1,16 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import EventCard from './components/EventCard';
 import TheaterFilter from './components/TheaterFilter';
 import type { MovieEvent, TheaterFilter as TheaterFilterType, SortMode } from './types';
 import CalendarView from './components/CalendarView';
-import { eventStartTime } from './date';
+import CollectionStatus from './components/CollectionStatus';
+import { eventDay, eventStartTime, isPast, kstDay } from './date';
 
 const SORT_OPTIONS: { value: SortMode; label: string }[] = [
-  { value: 'time', label: '⏱ 시간순' },
-  { value: 'movie', label: '🎬 영화별' },
-  { value: 'calendar', label: '📅 달력' },
+  { value: 'time', label: '시간순' },
+  { value: 'today', label: '오늘 일정' },
+  { value: 'movie', label: '영화별' },
+  { value: 'calendar', label: '달력' },
 ];
 
 function App() {
@@ -17,13 +19,26 @@ function App() {
   const [sortMode, setSortMode] = useState<SortMode>('time');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [now, setNow] = useState(new Date());
+  const [now, setNow] = useState(Date.now);
+  const today = kstDay(now);
+  const navigationStart = useRef<HTMLDivElement>(null);
   const [icsCopied, setIcsCopied] = useState(false);
 
-  // 매 분마다 현재 시간 업데이트 (잔여시간 갱신)
+  // 정초에 맞추고, 백그라운드 탭에서 돌아올 때에도 실제 시각으로 동기화한다.
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(timer);
+    let timer: number;
+    function tick() {
+      window.clearTimeout(timer);
+      const time = Date.now();
+      setNow(time);
+      timer = window.setTimeout(tick, 1000 - time % 1000);
+    }
+    timer = window.setTimeout(tick, 1000 - Date.now() % 1000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, []);
 
   useEffect(() => {
@@ -52,23 +67,28 @@ function App() {
     return events.filter((e) => e.theater === filter);
   }, [events, filter]);
 
-  // 다가오는 이벤트 vs 지난 이벤트 분리
-  const { upcoming, past } = useMemo(() => {
-    const up: MovieEvent[] = [];
-    const pa: MovieEvent[] = [];
-    const nowTime = now.getTime();
-    filtered.forEach((e) => {
-      if (eventStartTime(e) > nowTime) {
-        up.push(e);
-      } else {
-        pa.push(e);
-      }
-    });
-    // 다가오는 이벤트는 가까운 시간순(오름차순), 지난 이벤트는 최신순(내림차순)으로 정렬
-    up.sort((a, b) => eventStartTime(a) - eventStartTime(b));
-    pa.sort((a, b) => eventStartTime(b) - eventStartTime(a));
-    return { upcoming: up, past: pa };
-  }, [filtered, now]);
+  const timeline = useMemo(() => {
+    const events = sortMode === 'today' ? filtered.filter(e => eventDay(e) === today) : [...filtered];
+    // 날짜만 확인된 일정은 자정 대신 같은 날 시각이 확정된 일정 뒤에 배치한다.
+    return events.sort((a, b) =>
+      eventDay(a).localeCompare(eventDay(b)) ||
+      Number(!!a.timeUnknown) - Number(!!b.timeUnknown) ||
+      eventStartTime(a) - eventStartTime(b),
+    );
+  }, [filtered, sortMode, today]);
+
+  const upcoming: MovieEvent[] = [];
+  const past: MovieEvent[] = [];
+  for (const event of timeline) {
+    if (isPast(event, now)) past.push(event);
+    else upcoming.push(event);
+  }
+  past.reverse();
+
+  function showListStart() {
+    const anchor = navigationStart.current;
+    if (anchor && anchor.getBoundingClientRect().top < 0) anchor.scrollIntoView();
+  }
 
   // 영화별 그룹핑
   const groupedByMovie = useMemo(() => {
@@ -121,24 +141,24 @@ function App() {
 
       {/* 헤더 */}
       <header className="border-b border-white/5 backdrop-blur-xl">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6 sm:pt-6 lg:px-8">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-col gap-1">
-              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <h1 className="text-xl font-extrabold tracking-tight sm:text-3xl">
                 <span className="bg-gradient-to-r from-red-400 via-purple-400 to-sky-400 bg-clip-text text-transparent">
                   🎬 MovieEventCalendar
                 </span>
               </h1>
-              <p className="text-sm text-gray-500">
+              <p className="hidden text-sm text-gray-400 sm:block">
                 CGV · 메가박스 · 롯데시네마 선착순 할인 이벤트 한눈에
               </p>
             </div>
 
             {/* ICS 구독 버튼 */}
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="grid grid-cols-[auto_1fr] gap-2 sm:flex sm:items-center">
               <button
                 onClick={handleCopyIcs}
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-gray-300 transition-all hover:bg-white/10 hover:text-white active:scale-95"
+                className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-2 py-2 sm:gap-2 sm:px-4 text-sm font-medium text-gray-300 transition-all hover:bg-white/10 hover:text-white active:scale-95"
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -149,21 +169,22 @@ function App() {
                 href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-gray-300 transition-all hover:bg-white/10 hover:text-white active:scale-95"
+                className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-2 py-2 sm:gap-2 sm:px-4 text-sm font-medium text-gray-300 transition-all hover:bg-white/10 hover:text-white active:scale-95"
                 title="Google 캘린더에 등록"
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                Google 캘린더에 등록
+                Google 캘린더 등록
               </a>
             </div>
           </div>
+          <CollectionStatus now={now} />
         </div>
       </header>
 
       {/* 메인 */}
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 sm:pt-4 lg:px-8">
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-32">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-700 border-t-purple-400" />
@@ -176,17 +197,16 @@ function App() {
           </div>
         ) : (
           <>
-            {/* 필터 + 정렬 */}
-            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <TheaterFilter current={filter} onChange={setFilter} counts={counts} />
-
-              {/* 정렬 토글 */}
-              <div className="flex w-fit items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+            <div ref={navigationStart} />
+            <nav aria-label="일정 탐색" className="sticky top-0 z-10 mb-1 flex flex-col gap-1 bg-gray-950 py-1.5 sm:static sm:mb-6 sm:gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <TheaterFilter current={filter} onChange={value => { setFilter(value); showListStart(); }} counts={counts} />
+              <div role="group" aria-label="보기 방식" className="grid grid-cols-[1fr_1.25fr_1fr_1fr] gap-1 rounded-xl border border-white/10 bg-white/5 p-1 sm:flex sm:w-fit">
                 {SORT_OPTIONS.map((option) => (
                   <button
                     key={option.value}
-                    onClick={() => setSortMode(option.value)}
-                    className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-all ${
+                    aria-pressed={sortMode === option.value}
+                    onClick={() => { setSortMode(option.value); showListStart(); }}
+                    className={`min-h-11 whitespace-nowrap rounded-lg text-sm font-medium transition-colors sm:px-4 ${
                       sortMode === option.value
                         ? 'bg-white/15 text-white'
                         : 'text-gray-400 hover:text-white'
@@ -196,43 +216,30 @@ function App() {
                   </button>
                 ))}
               </div>
-            </div>
+            </nav>
 
-            {/* 시간순 정렬 */}
-            {sortMode === 'time' && (
-              <>
-                {/* 다가오는 이벤트 */}
-                {upcoming.length > 0 && (
-                  <section className="mb-12">
-                    <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-white">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                      다가오는 이벤트
-                      <span className="text-sm font-normal text-gray-500">({upcoming.length})</span>
-                    </h2>
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                      {upcoming.map((event) => (
-                        <EventCard key={`${event.id}-${event.startDate}`} event={event} />
-                      ))}
-                    </div>
-                  </section>
-                )}
-
-                {/* 지난 이벤트 */}
-                {past.length > 0 && (
-                  <section>
-                    <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-gray-500">
-                      지난 이벤트
-                      <span className="text-sm font-normal text-gray-600">({past.length})</span>
-                    </h2>
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                      {past.map((event) => (
-                        <EventCard key={`${event.id}-${event.startDate}`} event={event} />
-                      ))}
-                    </div>
-                  </section>
-                )}
-              </>
+            {sortMode === 'today' && (
+              <h2 className="mb-3 text-lg font-bold">
+                오늘 일정 <span className="text-sm font-normal text-gray-400">{today} · KST · {timeline.length}건</span>
+              </h2>
             )}
+            {(sortMode === 'time' || sortMode === 'today') && [
+              { title: '다가오는 이벤트', items: upcoming },
+              { title: '지난 이벤트', items: past },
+            ].map(({ title, items }) => items.length > 0 && (
+              <section key={title} className="mb-10">
+                <h2 className="mb-3 flex items-center gap-2 text-lg font-bold sm:mb-5">
+                  <span className={`h-2 w-2 rounded-full ${items === upcoming ? 'bg-emerald-400' : 'bg-gray-500'}`} />
+                  {title}
+                  <span className="text-sm font-normal text-gray-400">({items.length})</span>
+                </h2>
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map(event => (
+                    <EventCard key={`${event.id}-${event.startDate}`} event={event} now={now} />
+                  ))}
+                </div>
+              </section>
+            ))}
 
             {/* 영화별 정렬 */}
             {sortMode === 'movie' && (
@@ -245,7 +252,7 @@ function App() {
                     </h2>
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                       {movieEvents.map((event) => (
-                        <EventCard key={`${event.id}-${event.startDate}`} event={event} />
+                        <EventCard key={`${event.id}-${event.startDate}`} event={event} now={now} />
                       ))}
                     </div>
                   </section>
@@ -255,14 +262,16 @@ function App() {
 
             {/* 달력 뷰 */}
             {sortMode === 'calendar' && (
-              <CalendarView events={filtered} />
+              <CalendarView events={timeline} today={today} />
             )}
 
             {/* 데이터 없음 */}
-            {filtered.length === 0 && (
+            {timeline.length === 0 && (
               <div className="flex flex-col items-center justify-center gap-3 py-32">
                 <span className="text-4xl">🔍</span>
-                <p className="text-sm text-gray-500">해당 극장의 이벤트가 없습니다.</p>
+                <p className="text-sm text-gray-400">
+                  {sortMode === 'today' ? '오늘은 해당하는 일정이 없습니다.' : '해당 극장의 이벤트가 없습니다.'}
+                </p>
               </div>
             )}
           </>
@@ -271,7 +280,7 @@ function App() {
 
       {/* 푸터 */}
       <footer className="border-t border-white/5 py-8">
-        <p className="text-center text-xs text-gray-600">
+        <p className="text-center text-xs text-gray-400">
           이벤트 정보는 각 극장 공식 사이트를 기반으로 자동 수집됩니다.
         </p>
       </footer>

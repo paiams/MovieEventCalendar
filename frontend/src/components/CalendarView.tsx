@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react';
-import type { MovieEvent } from '../types';
-import { parseEventDate } from '../date';
+import { THEATER_LABELS, type MovieEvent } from '../types';
+import { eventDay, eventTime } from '../date';
 
 interface CalendarViewProps {
   events: MovieEvent[];
+  today: string;
 }
 
 const THEATER_COLORS = {
@@ -12,167 +13,134 @@ const THEATER_COLORS = {
   LOTTECINEMA: 'bg-pink-500/20 text-pink-400 border-pink-500/30',
 };
 
-const CalendarView = ({ events }: CalendarViewProps) => {
-  const [currentDate, setCurrentDate] = useState(new Date());
+const CalendarView = ({ events, today }: CalendarViewProps) => {
+  // 선택하지 않은 상태에서는 KST 자정을 지나도 오늘을 따라간다.
+  const [selection, setSelection] = useState<string | null>(null);
+  const selected = selection ?? today;
+  const [year, month, day] = selected.split('-').map(Number);
+  const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const totalDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
-  const year = currentDate.getFullYear();
-  const month = currentDate.getMonth();
-
-  // 달력 데이터 생성
-  const { days, monthName } = useMemo(() => {
-    const firstDayOfMonth = new Date(year, month, 1);
-    const lastDayOfMonth = new Date(year, month + 1, 0);
-    
-    const startDay = firstDayOfMonth.getDay(); // 0 (Sun) to 6 (Sat)
-    const totalDays = lastDayOfMonth.getDate();
-    
-    const daysArray = [];
-    
-    // 이전 달 공백
-    for (let i = 0; i < startDay; i++) {
-      daysArray.push(null);
-    }
-    
-    // 현재 달 날짜
-    for (let i = 1; i <= totalDays; i++) {
-      daysArray.push(new Date(year, month, i));
-    }
-    
-    return {
-      days: daysArray,
-      monthName: firstDayOfMonth.toLocaleString('ko-KR', { month: 'long', year: 'numeric' })
-    };
-  }, [year, month]);
-
-  // 이벤트를 날짜별로 그룹화
   const eventsByDate = useMemo(() => {
     const grouped: Record<string, MovieEvent[]> = {};
-    events.forEach(event => {
-      const dateStr = parseEventDate(event.startDate).toDateString();
-      if (!grouped[dateStr]) grouped[dateStr] = [];
-      grouped[dateStr].push(event);
-    });
+    for (const event of events) {
+      (grouped[eventDay(event)] ??= []).push(event);
+    }
     return grouped;
   }, [events]);
+  const selectedEvents = eventsByDate[selected] ?? [];
 
-  const goToPreviousMonth = () => {
-    setCurrentDate(new Date(year, month - 1, 1));
-  };
-
-  const goToNextMonth = () => {
-    setCurrentDate(new Date(year, month + 1, 1));
-  };
-
-  const goToToday = () => {
-    setCurrentDate(new Date());
-  };
-
-  const today = new Date().toDateString();
+  function changeMonth(offset: number) {
+    const first = new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0, 10);
+    const monthKey = first.slice(0, 7);
+    const firstEvent = events.find(event => eventDay(event).startsWith(monthKey));
+    setSelection(firstEvent ? eventDay(firstEvent) : first);
+  }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-6 backdrop-blur-xl">
+    <div className="rounded-2xl border border-white/10 bg-white/5 p-2 sm:p-6 backdrop-blur-xl">
       {/* 달력 헤더 */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="text-xl font-bold text-white">{monthName}</h3>
+      <div className="mb-3 flex items-center justify-between gap-1 sm:mb-6">
+        <h3 className="pl-1 text-base font-bold text-white sm:text-xl">{year}년 {month}월</h3>
         <div className="flex items-center gap-2">
           <button
-            onClick={goToToday}
-            className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all active:scale-95"
+            onClick={() => setSelection(null)}
+            className="min-h-11 rounded-xl border border-white/10 bg-white/5 px-2 py-2 sm:px-4 text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all active:scale-95"
           >
             오늘
           </button>
           <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
             <button
-              onClick={goToPreviousMonth}
-              className="group flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-400 hover:bg-white/10 hover:text-white transition-all"
-              title="이전 달"
+              onClick={() => changeMonth(-1)}
+              className="group flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 sm:px-3 text-sm font-medium text-gray-400 hover:bg-white/10 hover:text-white transition-all"
+              aria-label="이전 달"
             >
               <svg className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="15 19l-7-7 7-7" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
-              <span>이전</span>
+              <span className="hidden sm:inline">이전</span>
             </button>
             <div className="h-4 w-px bg-white/10" />
             <button
-              onClick={goToNextMonth}
-              className="group flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-400 hover:bg-white/10 hover:text-white transition-all"
-              title="다음 달"
+              onClick={() => changeMonth(1)}
+              className="group flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 sm:px-3 text-sm font-medium text-gray-400 hover:bg-white/10 hover:text-white transition-all"
+              aria-label="다음 달"
             >
-              <span>다음</span>
+              <span className="hidden sm:inline">다음</span>
               <svg className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="9 5l7 7-7 7" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
           </div>
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-2">
-        <div className="min-w-[56rem] sm:min-w-0">
-          {/* 요일 헤더 */}
-          <div className="mb-2 grid grid-cols-7 gap-px text-center text-xs font-bold text-gray-500 uppercase tracking-wider">
-            {['일', '월', '화', '수', '목', '금', '토'].map(day => (
-              <div key={day} className="py-2">{day}</div>
-            ))}
-          </div>
-
-          {/* 달력 그리드 */}
-          <div className="grid grid-cols-7 gap-2">
-            {days.map((date, idx) => {
-              if (!date) return <div key={`empty-${idx}`} className="aspect-square rounded-xl bg-transparent" />;
-
-              const dateStr = date.toDateString();
-              const dayEvents = eventsByDate[dateStr] || [];
-              const isToday = dateStr === today;
-
-              return (
-                <div
-                  key={dateStr}
-                  className={`group relative flex h-[120px] flex-col gap-1 rounded-xl border p-2 transition-all sm:h-[140px] ${
-                    isToday
-                      ? 'border-purple-500/50 bg-purple-500/5 ring-1 ring-purple-500/30'
-                      : 'border-white/5 bg-white/5 hover:border-white/20'
-                  }`}
-                >
-                  <div className="mb-0.5 flex items-center justify-between">
-                    <span className={`text-xs font-semibold ${isToday ? 'text-purple-400' : 'text-gray-500'}`}>
-                      {date.getDate()}
-                    </span>
-                    {dayEvents.length > 5 && (
-                      <span className="rounded bg-white/5 px-1 text-[9px] font-medium text-gray-600">
-                        +{dayEvents.length - 5}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="custom-scrollbar flex flex-1 flex-col gap-1 overflow-y-auto pr-0.5">
-                    {dayEvents.map((event) => {
-                      const eventTime = event.timeUnknown ? '시간 미확인' : parseEventDate(event.startDate).toLocaleTimeString('ko-KR', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hour12: false
-                      });
-                      return (
-                        <a
-                          key={`${event.id}-${event.startDate}`}
-                          href={event.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`block truncate rounded border px-1.5 py-0.5 text-[10px] font-medium transition-all hover:scale-[1.02] active:scale-95 sm:text-[11px] ${THEATER_COLORS[event.theater]}`}
-                          title={`${eventTime} | ${event.title}`}
-                        >
-                          <span className="mr-1 text-[9px] opacity-70 sm:text-[10px]">{eventTime}</span>
-                          {event.title}
-                        </a>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <div className="grid grid-cols-7 gap-x-0.5 gap-y-1 text-center sm:gap-2">
+        {['일', '월', '화', '수', '목', '금', '토'].map(label => (
+          <div key={label} className="py-1 text-sm font-semibold text-gray-400">{label}</div>
+        ))}
+        {Array.from({ length: totalDays }, (_, index) => {
+          const date = `${selected.slice(0, 8)}${String(index + 1).padStart(2, '0')}`;
+          const dayEvents = eventsByDate[date] ?? [];
+          const isToday = date === today;
+          return (
+            <div
+              key={date}
+              style={index === 0 ? { gridColumnStart: firstWeekday + 1 } : undefined}
+              className={`flex min-w-0 flex-col rounded-lg border lg:h-[140px] lg:gap-1 lg:p-2 ${
+                isToday ? 'border-purple-400 bg-purple-500/10' : 'border-white/5 bg-white/5'
+              }`}
+            >
+              <button
+                aria-label={`${month}월 ${index + 1}일 일정 ${dayEvents.length}건`}
+                aria-current={isToday ? 'date' : undefined}
+                aria-pressed={date === selected}
+                onClick={() => setSelection(date)}
+                className="flex min-h-11 flex-col items-center justify-center rounded-lg text-sm hover:bg-white/10 aria-pressed:bg-purple-500/40 lg:hidden"
+              >
+                {index + 1}
+                {dayEvents.length > 0 && <span className="text-xs font-bold text-emerald-300">{dayEvents.length}건</span>}
+              </button>
+              <div className="hidden justify-between text-xs font-semibold text-gray-300 lg:flex">
+                {index + 1}
+                {dayEvents.length > 0 && <span>{dayEvents.length}건</span>}
+              </div>
+              <div className="custom-scrollbar hidden flex-1 flex-col gap-1 overflow-y-auto lg:flex">
+                {dayEvents.map(event => (
+                  <a
+                    key={`${event.id}-${event.startDate}`}
+                    href={event.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`shrink-0 truncate rounded border px-1 py-0.5 text-left text-xs hover:brightness-125 ${THEATER_COLORS[event.theater]}`}
+                    title={`${eventTime(event)} | ${THEATER_LABELS[event.theater]} | ${event.title}`}
+                  >
+                    {eventTime(event)} {event.title}
+                  </a>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
+
+      <section className="mt-4 px-1 pb-2 lg:hidden" aria-live="polite">
+        <h3 className="mb-2 font-bold">{month}월 {day}일 일정</h3>
+        {selectedEvents.length === 0 && <p className="text-sm text-gray-400">등록된 일정이 없습니다.</p>}
+        {selectedEvents.map(event => (
+          <a
+            key={`${event.id}-${event.startDate}`}
+            href={event.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 flex-wrap items-center gap-2 border-t border-white/10 py-2 text-sm hover:bg-white/5"
+          >
+            <span className="tabular-nums">{eventTime(event)}</span>
+            <span className={`rounded border px-1 ${THEATER_COLORS[event.theater]}`}>{THEATER_LABELS[event.theater]}</span>
+            <span className="min-w-24 flex-1 wrap-anywhere">{event.title} ↗</span>
+          </a>
+        ))}
+      </section>
     </div>
   );
 };

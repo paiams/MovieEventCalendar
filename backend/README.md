@@ -16,7 +16,7 @@ CGV, 메가박스, 롯데시네마 3사의 선착순 할인 이벤트를 자동�
 | 언어 | Python 3.10+ |
 | HTTP 요청 | Requests |
 | HTML 파싱 | BeautifulSoup4 |
-| CGV 요청 중계 | Cloudflare Workers (무료 플랜) |
+| CGV | 공식 통합검색 직접 조회 |
 | 자동화 | GitHub Actions (cron) |
 
 ## 프로젝트 구조
@@ -62,25 +62,10 @@ python main.py
 python -m unittest discover -s tests -v
 ```
 
-### GitHub Actions에서 CGV가 403으로 차단될 때
+### 수집 장애 확인
 
-`workers/cgv/worker.mjs`는 고정된 CGV 공개 검색 API만 중계합니다. 실패 시 CGV의 이전 데이터를 유지하고 다른 영화관의 갱신은 계속합니다.
-
-저장소 루트에서 Cloudflare 무료 계정에 Worker를 배포한 뒤, 출력된 `workers.dev` 주소를 GitHub 저장소의 Actions 변수 `CGV_WORKER_URL`로 등록합니다. `wrangler.jsonc`의 `placement.region`은 서울 인근(`aws:ap-northeast-2`)에서 API를 호출하도록 설정합니다.
-
-```bash
-npx wrangler@4 deploy --config workers/cgv/wrangler.jsonc
-gh variable set CGV_WORKER_URL --repo paiams/MovieEventCalendar --body https://movie-event-cgv.YOUR_SUBDOMAIN.workers.dev
-node --test workers/cgv/worker.test.mjs
-```
-
-로컬에서는 환경 변수 `CGV_WORKER_URL`에 같은 주소를 지정할 수 있습니다. 변수가 없으면 기존 직접 수집 방식을 사용합니다. 이 주소는 공개 피드이므로 비밀 키가 아닙니다. 다른 URL이나 클라이언트 인증 헤더를 중계하지 않습니다.
-
-Workers Free 플랜은 [일 100,000회 요청](https://developers.cloudflare.com/workers/platform/pricing/)을 제공하며, 현재 2시간 주기 수집은 일 12회입니다. 무료 한도 초과나 CGV의 추가 차단 시에는 수집이 실패하고 이전 배포 데이터를 유지합니다. 배포 후에는 GitHub Actions에서도 실제 수집을 확인해야 합니다.
-
-`--temporary`로 배포한 계정은 60분 안에 소유권을 등록하지 않으면 삭제되므로, 운영에는 일반 무료 계정을 사용하세요. 현재 운영 Worker는 `https://movie-event-cgv.kbh1933.workers.dev`입니다.
-
-2026-10-20 [GitHub Actions 실수집 검증](https://github.com/paiams/MovieEventCalendar/actions/runs/39226948478/attempts/2)에서 `cf-placement: remote-ICN`, HTTP 200, CGV 쿠폰 14개와 3사 통합 이벤트 38개를 확인했습니다.
+CGV는 공식 통합검색을 직접 조회합니다. 기존 `CGV_WORKER_URL`과 Worker는 사용하지 않습니다.
+Actions의 `Run Crawler` 로그와 `data/status.json`을 영화관별로 비교하세요. 일부 영화관만 갱신돼도 작업은 성공할 수 있습니다. 로컬 수집 성공은 GitHub 실행 환경의 정상 동작을 보장하지 않습니다.
 
 ### GitHub Actions (자동)
 
@@ -94,7 +79,9 @@ Workers Free 플랜은 [일 100,000회 요청](https://developers.cloudflare.com
 - 이미지 내용의 SHA-256과 목록 날짜로 OCR 결과를 캐시하고 다음 배포에서 복원. 같은 이미지는 다시 인식하지 않으며 이미지가 바뀌면 다시 확인
 - OCR 설치·인식 실패나 모호한 안내는 `시간 미확인`으로 유지. 캘린더에는 시간 알림 없는 종일 일정으로 등록하며 다른 이벤트 수집은 계속
 - 이전 데이터가 없는 실패 항목은 경고를 남기고 제외하며, 정상적으로 조회된 빈 목록은 그대로 반영
-- 전체 영화관이 모두 실패하면 배포를 중단하고 기존 배포 데이터를 유지
+- `data/status.json`의 `checkedAt`은 이번 수집 확인 시각(KST), `theaters`의 `ok`는 영화관별 수집 성공 여부입니다. `lastSuccessAt`은 실패 시 이전 성공 시각을 유지하며, 이력이 없으면 `null`입니다. 목록 수집 성공과 개별 이미지 OCR 성공은 별개입니다.
+- Actions에서 `--publish-failure` 사용 시 `gh-pages`의 `events.json`과 `events.ics`를 먼저 검증합니다. 복원이나 검증에 실패하면 배포하지 않습니다. 첫 설치에는 두 파일이 있는 `gh-pages` 브랜치가 필요합니다.
+- 3사 모두 실패하면 기존 JSON과 ICS를 그대로 유지합니다. Actions에서는 이 경우에만 종료 코드 3을 받아 장애 상태를 게시한 뒤 워크플로를 실패로 표시합니다. 일반 로컬 실행은 종료 코드 1을 반환합니다.
 - 재시도와 이전 데이터 사용은 자동으로 처리하며 Actions 경고에 기록. 사이트 구조 변경 자체는 코드 수정이 필요
 
 ## 데이터 모델 (`MovieEvent`)

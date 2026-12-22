@@ -89,6 +89,9 @@ class MainPipelineTest(unittest.TestCase):
             sample_event("cgv-old", "CGV"),
             sample_event("mega-old", "MEGABOX"),
         ])
+        status = self.output_file.with_name('status.json')
+        previous = '2026-11-15T15:30:00+09:00'
+        status.write_text(json.dumps({'theaters': {'LOTTECINEMA': {'lastSuccessAt': previous}}}))
 
         ics_file = self.output_file.with_suffix(".ics")
         with (
@@ -103,6 +106,12 @@ class MainPipelineTest(unittest.TestCase):
         )
         self.assertIn("BEGIN:VCALENDAR", ics_file.read_text(encoding="utf-8"))
         self.assertEqual(3, len(_megabox_mock.call_args.args[0]))
+        report = json.loads(status.read_text(encoding='utf-8'))
+        self.assertIn('checkedAt', report)
+        self.assertEqual(datetime.fromisoformat(report['checkedAt']).tzinfo, backend_main.KST)
+        self.assertEqual(report['theaters']['LOTTECINEMA'], {'ok': False, 'lastSuccessAt': previous})
+        for key in ('CGV', 'MEGABOX'):
+            self.assertEqual(report['theaters'][key], {'ok': True, 'lastSuccessAt': report['checkedAt']})
 
     def test_missing_or_invalid_previous_data_does_not_block_other_theaters(self):
         for contents in [None, "invalid json", "{}"]:
@@ -158,6 +167,29 @@ class MainPipelineTest(unittest.TestCase):
             save_json.assert_not_called()
             save_ics.assert_not_called()
         self.assertEqual(previous_contents, self.output_file.read_bytes())
+        status = self.output_file.with_name('status.json')
+        self.assertTrue(status.exists())
+        self.assertEqual(json.loads(status.read_text(encoding='utf-8'))['theaters'], {
+            key: {'ok': False, 'lastSuccessAt': None} for key in backend_main.THEATER_LABELS
+        })
+
+    def test_publish_failure_requires_intact_previous_files(self):
+        self.write_previous_events([sample_event('old', 'CGV')])
+        ics = self.output_file.with_suffix('.ics')
+        with (
+            patch.object(backend_main, 'fetch_all_events', side_effect=backend_main.AllCrawlersFailed('offline')),
+            patch.object(backend_main, 'ICS_OUTPUT_FILE', str(ics)),
+        ):
+            for body, code in [(b'', 1), (b'not a calendar', 1), (b'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n', 3)]:
+                ics.write_bytes(body)
+                with self.assertRaises(SystemExit) as raised:
+                    backend_main.main(publish_failure=True)
+                self.assertEqual(code, raised.exception.code)
+                self.assertEqual(body, ics.read_bytes())
+            self.output_file.write_text('invalid')
+            with self.assertRaises(SystemExit) as raised:
+                backend_main.main(publish_failure=True)
+            self.assertEqual(1, raised.exception.code)
 
     def test_ics_uses_utc_stamp_and_escapes_text(self):
         event = sample_event("cgv-1", "CGV")

@@ -11,4 +11,10 @@ export interface MovieEvent {
 
 export type TheaterFilter = 'ALL' | 'CGV' | 'MEGABOX' | 'LOTTECINEMA';
 
-export type SortMode = 'time' | 'movie' | 'calendar';
+export type SortMode = 'time' | 'today' | 'movie' | 'calendar';
+
+export const THEATER_LABELS = {
+  CGV: 'CGV',
+  MEGABOX: '메가박스',
+  LOTTECINEMA: '롯데시네마',
+};

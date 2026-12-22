@@ -98,7 +98,36 @@ def load_previous_events():
     return events
 
 
-def fetch_all_events():
+class AllCrawlersFailed(RuntimeError):
+    pass
+
+
+def save_status(successful):
+    path = os.path.join(os.path.dirname(OUTPUT_FILE), 'status.json')
+    try:
+        with open(path, encoding='utf-8') as source:
+            previous = json.load(source)
+    except FileNotFoundError:
+        previous = {}
+    except ValueError:
+        print('::warning::영화관별 마지막 수집 시각을 복원할 수 없습니다.')
+        previous = {}
+    history = previous.get('theaters') if isinstance(previous, dict) else None
+    checked = datetime.now(KST).isoformat(timespec='seconds')
+    theaters = {}
+    for key in THEATER_LABELS:
+        old = history.get(key) if isinstance(history, dict) else None
+        last = old.get('lastSuccessAt') if isinstance(old, dict) else None
+        if not isinstance(last, str):
+            last = None
+        theaters[key] = {'ok': key in successful, 'lastSuccessAt': checked if key in successful else last}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + '.tmp', 'w', encoding='utf-8') as out:
+        json.dump({'checkedAt': checked, 'theaters': theaters}, out, indent=2)
+    os.replace(path + '.tmp', path)
+
+
+def fetch_all_events(successful=None):
     """
     3사 크롤러를 병렬(멀티스레드)로 실행하여 결과를 취합하고 개별 소요 시간을 측정합니다.
     """
@@ -140,6 +169,8 @@ def fetch_all_events():
             name, theater = future_to_name[future]
             try:
                 events.extend(future.result())
+                if successful is not None:
+                    successful.add(theater)
             except Exception as error:
                 failures.append(f"{name}: {error}")
                 previous = [event for event in previous_events if event.theater == theater]
@@ -147,7 +178,7 @@ def fetch_all_events():
                 print(f"::warning::{name}: 이전 이벤트 {len(previous)}개 유지")
 
     if len(failures) == len(crawler_specs):
-        raise RuntimeError(
+        raise AllCrawlersFailed(
             "모든 크롤러가 실패하여 기존 배포 데이터를 유지합니다: "
             + " | ".join(failures)
         )
@@ -276,9 +307,20 @@ def save_events_to_ics(events):
     )
 
 
-def main():
+def main(publish_failure=False):
+    successful = set()
     try:
-        events = fetch_all_events()
+        if publish_failure:
+            # Never replace a partial archive when the deployment baseline is corrupt.
+            with open(OUTPUT_FILE, encoding='utf-8') as source:
+                rows = json.load(source)
+            if not isinstance(rows, list) or len(rows) != len(load_previous_events()):
+                raise ValueError('기존 일정이 손상되어 배포를 중단합니다.')
+            with open(ICS_OUTPUT_FILE, encoding='utf-8') as source:
+                calendar = source.read().strip().splitlines()
+            if not calendar or calendar[0] != 'BEGIN:VCALENDAR' or calendar[-1] != 'END:VCALENDAR':
+                raise ValueError('기존 캘린더가 손상되어 배포를 중단합니다.')
+        events = fetch_all_events(successful)
 
         # 시작 시간(startDate)을 기준으로 오름차순 정렬
         # (MovieEvent 객체이므로 속성 접근 방식 사용)
@@ -289,10 +331,18 @@ def main():
 
         save_events_to_json(event_dicts)
         save_events_to_ics(event_dicts)
+        save_status(successful)
+    except AllCrawlersFailed as error:
+        save_status(successful)
+        print(f'::error::{error}')
+        # CI can publish the failure alongside the last intact schedule, then fail the job.
+        if publish_failure:
+            sys.exit(3)
+        sys.exit(1)
     except Exception as e:
         print(f"크롤링 통합 파이프라인 오류: {e}")
         sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    main(publish_failure='--publish-failure' in sys.argv)

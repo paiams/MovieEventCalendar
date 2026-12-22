@@ -13,10 +13,9 @@ from crawlers.cgv import (
 
 class CgvCrawlerTest(unittest.TestCase):
     @patch.dict("os.environ", {"CGV_WORKER_URL": "https://cgv.example.workers.dev"})
-    @patch("crawlers.cgv.create_retry_session")
-    def test_worker_preserves_parsing_and_rejects_failed_responses(self, create_session):
-        session = create_session.return_value.__enter__.return_value
-        response = session.get.return_value
+    @patch("requests.Session.get")
+    def test_uses_only_official_search_even_with_legacy_worker_url(self, get):
+        response = get.return_value
         response.json.return_value = {
             "data": {"evntInfo": {"evntLst": [{
                 "evntNo": "101",
@@ -28,9 +27,14 @@ class CgvCrawlerTest(unittest.TestCase):
         events = get_cgv_coupons()
         self.assertEqual(["cgv-101"], [event.id for event in events])
         self.assertEqual("2026-10-20 14:00:00", events[0].startDate)
-        session.get.assert_called_once_with(
-            "https://cgv.example.workers.dev", timeout=(5, 20)
+        self.assertEqual(
+            [
+                "https://cgv.co.kr/tme/itgrSrch",
+                "https://cgv.co.kr/api/v1/common/timeline/more/itgrSrch/searchItgrSrchAll",
+            ],
+            [request.args[0] for request in get.call_args_list],
         )
+        self.assertEqual({"coCd": "A420", "swrd": "쿠폰"}, get.call_args.kwargs["params"])
 
         response.json.return_value = {"data": {}}
         with self.assertRaisesRegex(RuntimeError, "evntLst"):
@@ -39,9 +43,15 @@ class CgvCrawlerTest(unittest.TestCase):
         response.json.return_value = {"data": {"evntInfo": {"evntLst": []}}}
         self.assertEqual([], get_cgv_coupons())
 
-        response.raise_for_status.side_effect = HTTPError("403 Forbidden")
-        with self.assertRaises(HTTPError):
+    @patch.dict("os.environ", {"CGV_WORKER_URL": "https://cgv.example.workers.dev"})
+    @patch("requests.Session.get")
+    def test_official_denial_stops_without_switching_routes(self, get):
+        get.return_value.raise_for_status.side_effect = HTTPError("403 Forbidden")
+        with self.assertRaisesRegex(HTTPError, "403 Forbidden"):
             get_cgv_coupons()
+        get.assert_called_once_with(
+            "https://cgv.co.kr/tme/itgrSrch", params={"swrd": "쿠폰"}, timeout=(5, 20)
+        )
 
     @patch.dict("os.environ", {"CGV_WORKER_URL": ""})
     @patch("crawlers.cgv.create_retry_session")

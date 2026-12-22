@@ -43,7 +43,7 @@ jobs:
 
       - name: Run Backend Tests
         working-directory: backend
-        run: python -m unittest discover -s tests -v
+        run: python -m unittest discover -s tests -b -v
 
       - name: Install goods image OCR
         continue-on-error: true
@@ -54,7 +54,6 @@ jobs:
 
       - name: Checkout previous deployment
         uses: actions/checkout@v5
-        continue-on-error: true
         with:
           ref: gh-pages
           path: .previous-deployment
@@ -63,20 +62,24 @@ jobs:
       - name: Restore previous events
         run: |
           mkdir -p frontend/public/data
-          if [ -f .previous-deployment/data/events.json ]; then
-            cp .previous-deployment/data/events.json frontend/public/data/events.json
-          else
-            echo "::warning::이전 배포 데이터가 없어 정상 수집된 영화관만 갱신합니다."
-          fi
-          if [ -f .previous-deployment/data/megabox-ocr-cache.json ]; then
-            cp .previous-deployment/data/megabox-ocr-cache.json frontend/public/data/
-          fi
+          cp .previous-deployment/data/events.{json,ics} frontend/public/data/
+          for file in status.json megabox-ocr-cache.json; do
+            if [ -f ".previous-deployment/data/$file" ]; then
+              cp ".previous-deployment/data/$file" frontend/public/data/
+            fi
+          done
 
       - name: Run Crawler
-        env:
-          CGV_WORKER_URL: ${{ vars.CGV_WORKER_URL }}
+        id: crawl
         run: |
-          python backend/main.py
+          python backend/main.py --publish-failure || {
+            code=$?
+            if [ "$code" != 3 ]; then exit "$code"; fi
+            echo "all_failed=true" >> "$GITHUB_OUTPUT"
+          }
+          test -s frontend/public/data/status.json
+          test -s frontend/public/data/events.json
+          test -s frontend/public/data/events.ics
           
       - name: Set up Node.js
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -92,9 +95,9 @@ jobs:
           cd frontend
           npm ci
 
-      - name: Test CGV Worker
+      - name: Test Frontend
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        run: node --test workers/cgv/worker.test.mjs
+        run: node --test frontend/tests/*.test.mjs
 
       - name: Lint Frontend
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -133,3 +136,9 @@ jobs:
           user_name: 'github-actions[bot]'
           user_email: '41898282+github-actions[bot]@users.noreply.github.com'
           commit_message: "Auto Update: Movie Events Data"
+
+      - name: Report collection outage after publishing status
+        if: steps.crawl.outputs.all_failed == 'true'
+        run: |
+          echo "::error::3사 수집 실패: 마지막 일정과 캘린더를 유지하고 장애 상태를 게시했습니다."
+          exit 1
