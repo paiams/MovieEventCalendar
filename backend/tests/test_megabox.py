@@ -22,6 +22,19 @@ def event_item(event_id, title="[테스트 영화] 선착순 빵원티켓 ➕", 
 
 
 class MegaboxCrawlerTest(unittest.TestCase):
+    @patch.dict('os.environ', {'MEGA_WORKER_URL':'https://test.example.workers.dev', 'MEGA_KEY':'sample'})
+    @patch('crawlers.megabox.create_retry_session')
+    def test_worker_only_uses_fixed_paths(self, factory):
+        session = factory.return_value.__enter__.return_value
+        session.get.side_effect = [Mock(text='<div class="event-list">'+event_item('123')*2+'</div>'), Mock(text=DETAIL_HTML)]
+        self.assertEqual(len(get_megabox_zero_tickets()), 1)
+        self.assertEqual([call.args[0] for call in session.get.call_args_list],
+                         ['https://test.example.workers.dev/list','https://test.example.workers.dev/detail/123'])
+        session.post.assert_not_called()
+        for call in session.get.call_args_list:
+            self.assertFalse(call.kwargs['allow_redirects'])
+            self.assertEqual(call.kwargs['headers']['Authorization'], 'Bearer sample')
+
     def test_distinguishes_empty_list_from_invalid_response(self):
         self.assertEqual([], extract_event_items('<div class="event-list"></div>'))
 
