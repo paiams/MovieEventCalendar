@@ -105,36 +105,20 @@ def build_movie_events(raw_events):
 
 def get_cgv_coupons():
     print("[CGV] 공식 통합 검색 API를 직접 호출합니다...")
-    page_url = "https://cgv.co.kr/tme/itgrSrch"
     api_url = "https://cgv.co.kr/api/v1/common/timeline/more/itgrSrch/searchItgrSrchAll"
-
     with create_retry_session() as session:
-        session.headers.update(
-            {
-                "User-Agent": (
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/146.0.0.0 Safari/537.36"
-                ),
-                "Accept-Language": "ko-KR,ko;q=0.9",
-            }
-        )
-        page_response = session.get(
-            page_url,
-            params={"swrd": "쿠폰"},
-            timeout=(5, 20),
-        )
-        page_response.raise_for_status()
+        session.headers.update({
+            "User-Agent": "MovieEventCalendar/1.0 (+https://github.com/paiams/MovieEventCalendar)",
+            "Accept": "application/json",
+            "Accept-Language": "ko-KR",
+        })
         api_response = session.get(
-            api_url,
-            params={"coCd": "A420", "swrd": "쿠폰"},
-            headers={
-                "Accept": "application/json, text/plain, */*",
-                "Referer": page_response.url,
-            },
-            timeout=(5, 20),
+            api_url, params={"coCd": "A420", "swrd": "쿠폰"},
+            timeout=(5, 20), allow_redirects=False,
         )
         api_response.raise_for_status()
+        if api_response.is_redirect is True:
+            raise RuntimeError("CGV 검색 결과가 리디렉션되었습니다.")
 
     raw_events = extract_event_search_payload(api_response.json())
     if raw_events is None:

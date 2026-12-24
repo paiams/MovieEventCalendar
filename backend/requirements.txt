@@ -1,2 +1,4 @@
 requests==2.34.2
 beautifulsoup4==4.14.3
+requests-ratelimiter==0.10.0
+requests-cache==1.4.0

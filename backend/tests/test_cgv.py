@@ -29,7 +29,6 @@ class CgvCrawlerTest(unittest.TestCase):
         self.assertEqual("2026-10-20 14:00:00", events[0].startDate)
         self.assertEqual(
             [
-                "https://cgv.co.kr/tme/itgrSrch",
                 "https://cgv.co.kr/api/v1/common/timeline/more/itgrSrch/searchItgrSrchAll",
             ],
             [request.args[0] for request in get.call_args_list],
@@ -50,21 +49,22 @@ class CgvCrawlerTest(unittest.TestCase):
         with self.assertRaisesRegex(HTTPError, "403 Forbidden"):
             get_cgv_coupons()
         get.assert_called_once_with(
-            "https://cgv.co.kr/tme/itgrSrch", params={"swrd": "쿠폰"}, timeout=(5, 20)
+            "https://cgv.co.kr/api/v1/common/timeline/more/itgrSrch/searchItgrSrchAll",
+            params={"coCd": "A420", "swrd": "쿠폰"}, timeout=(5, 20), allow_redirects=False
         )
 
     @patch.dict("os.environ", {"CGV_WORKER_URL": ""})
     @patch("crawlers.cgv.create_retry_session")
-    def test_direct_access_still_initializes_the_search_session(self, create_session):
+    def test_direct_access_requires_only_one_request(self, create_session):
         session = create_session.return_value.__enter__.return_value
         session.get.return_value.json.return_value = {
             "data": {"evntInfo": {"evntLst": []}}
         }
 
         self.assertEqual([], get_cgv_coupons())
-        self.assertEqual(2, session.get.call_count)
+        self.assertEqual(1, session.get.call_count)
         self.assertEqual(
-            "https://cgv.co.kr/tme/itgrSrch", session.get.call_args_list[0].args[0]
+            "https://cgv.co.kr/api/v1/common/timeline/more/itgrSrch/searchItgrSrchAll", session.get.call_args_list[0].args[0]
         )
 
     def test_extracts_event_list_and_distinguishes_empty_result(self):

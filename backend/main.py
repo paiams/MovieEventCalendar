@@ -154,7 +154,7 @@ def fetch_all_events(successful=None):
         ("CGV", "CGV", get_cgv_coupons),
         ("LotteCinema", "LOTTECINEMA", get_lottecinema_moviesadagu),
         ("Megabox", "MEGABOX", lambda: get_megabox_zero_tickets(
-            previous_events, os.path.join(FRONTEND_DATA_DIR, "megabox-ocr-cache.json"),
+            previous_events, cache_path=os.path.join(".cache", "details.sqlite"),
         )),
     )
     failures = []

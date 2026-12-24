@@ -49,77 +49,14 @@ class MegaboxCrawlerTest(unittest.TestCase):
                 extract_start_date(html)
 
     @patch("crawlers.megabox.create_retry_session")
-    def test_collects_tickets_and_date_only_goods_with_full_product_title(self, create_session):
-        session = create_session.return_value.__enter__.return_value
-        goods_title = "[블랙 프라이데이] '만달로리안과 그로구 버켓' 선착순 빵원굿즈 ➕"
-        session.post.return_value.text = '<div class="event-list">' + (
-            event_item("21595", goods_title)
-            + event_item("21643")
-            + event_item("99999", "빵원쿠폰 안내")
-        ) + "</div>"
-        session.get.side_effect = [
-            Mock(text='<p class="date">2026.11.13 - 2026.11.19</p><img alt="" src="goods.jpg">'),
-            Mock(text=DETAIL_HTML),
-        ]
-
-        events = get_megabox_zero_tickets()
-
-        self.assertEqual(["mega-21595", "mega-21643"], [event.id for event in events])
-        self.assertEqual(["빵원굿즈", "빵원티켓"], [event.category for event in events])
-        self.assertEqual(goods_title, events[0].title)
-        self.assertEqual("2026-11-13 00:00:00", events[0].startDate)
-        self.assertTrue(events[0].timeUnknown)
-        self.assertEqual("테스트 영화", events[1].title)
-        self.assertEqual("2026-11-16 11:30:00", events[1].startDate)
-        self.assertFalse(events[1].timeUnknown)
-        self.assertEqual("빵원", session.post.call_args.kwargs["data"]["eventTitle"])
-        self.assertEqual(2, session.get.call_count)
-        self.assertIn("eventNo=21643", session.get.call_args.args[0])
-
-    @patch("crawlers.megabox.create_retry_session")
-    def test_goods_use_exact_start_time_when_available(self, create_session):
-        session = create_session.return_value.__enter__.return_value
-        session.post.return_value.text = '<div class="event-list">' + event_item(
-            "21595", "[블랙 프라이데이] 버켓 선착순 빵원굿즈"
-        ) + "</div>"
-        session.get.return_value.text = DETAIL_HTML
-
-        events = get_megabox_zero_tickets()
-
-        self.assertEqual("빵원굿즈", events[0].category)
-        self.assertEqual("2026-11-16 11:30:00", events[0].startDate)
-        self.assertFalse(events[0].timeUnknown)
-
-    @patch("crawlers.megabox.extract_goods_start_date")
-    @patch("crawlers.megabox.create_retry_session")
-    def test_goods_use_ocr_time_or_remain_unknown_without_affecting_tickets(self, create_session, ocr):
+    def test_goods_skipped_before_detail_request(self, create_session):
         session = create_session.return_value.__enter__.return_value
         session.post.return_value.text = '<div class="event-list">' + (
             event_item("21595", "버켓 선착순 빵원굿즈") + event_item("21643")
         ) + "</div>"
-        for start in ["2026-11-13 12:00:00", None]:
-            with self.subTest(start=start):
-                session.get.side_effect = [Mock(text="이미지에만 시각 표시"), Mock(text=DETAIL_HTML)]
-                ocr.return_value = start
-                events = get_megabox_zero_tickets(ocr_cache_path="cache.json")
-                self.assertEqual(["mega-21595", "mega-21643"], [e.id for e in events])
-                self.assertEqual(start or "2026-11-13 00:00:00", events[0].startDate)
-                self.assertEqual(start is None, events[0].timeUnknown)
-                self.assertEqual("2026-11-16 11:30:00", events[1].startDate)
-                self.assertEqual("cache.json", ocr.call_args.args[3])
-
-    @patch("crawlers.megabox.create_retry_session")
-    def test_goods_without_valid_dates_are_skipped_without_losing_tickets(self, create_session):
-        session = create_session.return_value.__enter__.return_value
-        for date in ["", "invalid", "2026.02.30 ~ 2026.03.01"]:
-            with self.subTest(date=date):
-                session.post.return_value.text = '<div class="event-list">' + (
-                    event_item("21595", "버켓 선착순 빵원굿즈", date)
-                    + event_item("21643")
-                ) + "</div>"
-                session.get.side_effect = [Mock(text="시작 시각 없음"), Mock(text=DETAIL_HTML)]
-                events = get_megabox_zero_tickets()
-                self.assertEqual(["mega-21643"], [event.id for event in events])
+        session.get.return_value = Mock(text=DETAIL_HTML)
+        self.assertEqual([e.id for e in get_megabox_zero_tickets()], ["mega-21643"])
+        session.get.assert_called_once()
 
     @patch("crawlers.megabox.create_retry_session")
     def test_detail_failures_use_previous_event_or_skip_and_continue(self, create_session):

@@ -1,15 +1,9 @@
 import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
+from requests_ratelimiter import LimiterAdapter
 
 
 def create_retry_session():
-    retries = Retry(
-        total=2,
-        backoff_factor=0.5,
-        status_forcelist=(429, 500, 502, 503, 504),
-        allowed_methods=("GET", "POST"),
-    )
+    # Let the next scheduled run retry; do not replay POSTs or denials.
     session = requests.Session()
-    session.mount("https://", HTTPAdapter(max_retries=retries))
+    session.mount("https://", LimiterAdapter(per_second=1, per_host=True, max_retries=0))
     return session

@@ -1,14 +1,17 @@
 import re
-from datetime import datetime
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from sqlite3 import Error as SQLiteError
+
+from requests_cache import CachedResponse, SQLiteCache
 
 from bs4 import BeautifulSoup
 from requests.exceptions import RequestException
 
-from crawlers.megabox_ocr import extract_goods_start_date
 from crawlers.models import MovieEvent
 from crawlers.network import create_retry_session
 
-LIST_TIMEOUT = 10
+LIST_TIMEOUT = (30, 15)
 DETAIL_TIMEOUT = 5
 
 
@@ -34,11 +37,55 @@ def extract_start_date(html):
     return datetime(*map(int, match.groups())).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def get_megabox_zero_tickets(previous_events=(), ocr_cache_path=None):
-    """
-    메가박스 빵원티켓과 빵원굿즈를 수집합니다.
-    굿즈의 HTML에 시각이 없으면 이미지 OCR을 시도하고, 불확실하면 시간 미확인으로 반환합니다.
-    """
+@contextmanager
+def detail_cache(path):
+    cache = None
+    if path:
+        try:
+            cache = SQLiteCache(str(path), serializer='json')
+            cache.delete(expired=True, vacuum=False)
+        except (OSError, SQLiteError) as exc:
+            print(f'::warning::상세 캐시 초기화 실패: {exc}')
+            if cache is not None:
+                cache.close()
+            cache = None
+    try:
+        yield cache
+    finally:
+        if cache is not None:
+            cache.close()
+
+
+def detail_start(session, cache, url, headers, listing):
+    # Store only a validated timestamp, never response headers, cookies or HTML.
+    key = f'{url}|{listing}'
+    if cache is not None:
+        try:
+            hit = cache.get_response(key)
+            if hit is not None and not hit.is_expired:
+                value = hit.content.decode('ascii')
+                datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+                return value
+        except (ValueError, SQLiteError, OSError) as exc:
+            print(f'::warning::상세 캐시 읽기 실패: {exc}')
+    response = session.get(url, headers=headers, timeout=DETAIL_TIMEOUT)
+    response.raise_for_status()
+    value = extract_start_date(response.text)
+    if cache is not None and response.status_code == 200:
+        policy = response.headers.get('Cache-Control', '').lower()
+        if not any(token in policy for token in ('no-store', 'no-cache', 'private', 'max-age')):
+            try:
+                cache.responses[key] = CachedResponse(
+                    content=value.encode('ascii'), status_code=200, url=url,
+                    expires=datetime.now(timezone.utc) + timedelta(hours=6),
+                )
+            except (SQLiteError, OSError) as exc:
+                print(f'::warning::상세 캐시 저장 실패: {exc}')
+    return value
+
+
+def get_megabox_zero_tickets(previous_events=(), cache_path=None):
+    """메가박스 빵원티켓만 수집합니다."""
     url = "https://m.megabox.co.kr/on/oh/ohe/Event/eventMngDiv.do"
 
     payload = {
@@ -57,7 +104,7 @@ def get_megabox_zero_tickets(previous_events=(), ocr_cache_path=None):
     results = []
     previous_by_id = {event.id: event for event in previous_events}
     failed_details = 0
-    with create_retry_session() as session:
+    with create_retry_session() as session, detail_cache(cache_path) as cache:
         try:
             # 1. 목록 페이지 조회
             response = session.post(
@@ -83,14 +130,13 @@ def get_megabox_zero_tickets(previous_events=(), ocr_cache_path=None):
                     continue
 
                 raw_title = title_tag.text.strip()
-                category_match = re.search(r"빵원(?:티켓|굿즈)", raw_title)
-                if not category_match:
+                if '빵원티켓' not in raw_title or '굿즈' in raw_title:
                     continue
-                category = category_match.group()
+                category = '빵원티켓'
                 title_match = re.search(r"\[(.*?)\]", raw_title)
                 clean_title = (
                     title_match.group(1).strip()
-                    if title_match and category == "빵원티켓" else raw_title
+                    if title_match else raw_title
                 )
 
                 img_tag = item.select_one("img")
@@ -98,32 +144,8 @@ def get_megabox_zero_tickets(previous_events=(), ocr_cache_path=None):
                 detail_url = f"https://megabox.co.kr/event/detail?eventNo={event_id}"
 
                 # 2. 상세 페이지에서 정확한 시작 시간을 파싱합니다.
-                time_unknown = False
                 try:
-                    detail_res = session.get(
-                        detail_url,
-                        headers=headers,
-                        timeout=DETAIL_TIMEOUT,
-                    )
-                    detail_res.raise_for_status()
-                    try:
-                        start_date = extract_start_date(detail_res.text)
-                    except ValueError:
-                        if category != "빵원굿즈":
-                            raise
-                        date_tag = item.select_one(".date")
-                        date_match = re.match(
-                            r"(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})",
-                            date_tag.get_text(strip=True) if date_tag else "",
-                        )
-                        if not date_match:
-                            raise ValueError("굿즈 행사 시작 날짜를 찾을 수 없습니다.")
-                        listing_date = datetime(*map(int, date_match.groups()))
-                        image_start = extract_goods_start_date(
-                            session, detail_res.text, listing_date, ocr_cache_path,
-                        )
-                        start_date = image_start or listing_date.strftime("%Y-%m-%d %H:%M:%S")
-                        time_unknown = image_start is None
+                    start_date = detail_start(session, cache, detail_url, headers, item.get_text(strip=True))
                 except (RequestException, ValueError) as error:
                     failed_details += 1
                     previous = previous_by_id.get(f"mega-{event_id}")
@@ -142,7 +164,6 @@ def get_megabox_zero_tickets(previous_events=(), ocr_cache_path=None):
                         url=detail_url,
                         imageUrl=img_url,
                         category=category,
-                        timeUnknown=time_unknown,
                     )
                 )
 

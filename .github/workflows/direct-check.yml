@@ -1,0 +1,52 @@
+name: Direct coupon check
+on:
+  push:
+    branches: [fix/direct-coupons-check-1224]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -b
+      - name: Read official coupon sources without publishing
+        run: |
+          python -u - <<'PY'
+          from crawlers.cgv import get_cgv_coupons
+          from crawlers.megabox import get_megabox_zero_tickets
+          from crawlers.lottecinema import get_lottecinema_moviesadagu
+          from crawlers.cineq import crawl
+          from requests.exceptions import HTTPError
+          from datetime import datetime
+          failed = []
+          for name, collect in [('CGV', get_cgv_coupons), ('LOTTE', get_lottecinema_moviesadagu),
+                                ('CINEQ', crawl), ('MEGABOX', get_megabox_zero_tickets)]:
+              try:
+                  rows = [r if isinstance(r, dict) else r.to_dict() for r in collect()]
+                  for r in rows:
+                      datetime.fromisoformat(r['startDate'])
+                      if not r['title'] or not r['id']:
+                          raise ValueError('missing fields')
+                  timed = sum(not r.get('timeUnknown') for r in rows)
+                  print(f'CHECK {name} rows={len(rows)} timed={timed}')
+                  if not rows:
+                      failed.append(name)
+              except Exception as exc:
+                  cause = exc.__cause__ or exc
+                  status = cause.response.status_code if isinstance(cause, HTTPError) else '-'
+                  print(f'CHECK {name} failure={type(cause).__name__} http={status}')
+                  failed.append(name)
+          if failed:
+              raise SystemExit('Unverified sources: ' + ', '.join(failed))
+          PY
