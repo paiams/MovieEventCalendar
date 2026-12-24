@@ -24,12 +24,16 @@ def extract_event_search_payload(data):
 
 
 def normalize_start_date(value):
+    return _parse_start_date(value)[0]
+
+
+def _parse_start_date(value):
     """
     CGV 날짜 값을 프론트엔드 공통 형식으로 정규화합니다.
     """
     raw_value = str(value or "").strip()
     if not raw_value:
-        return ""
+        return "", False
 
     formats = (
         "%Y-%m-%d %H:%M:%S",
@@ -41,11 +45,11 @@ def normalize_start_date(value):
     for date_format in formats:
         try:
             parsed = datetime.strptime(raw_value, date_format)
-            return parsed.strftime("%Y-%m-%d %H:%M:%S")
+            return parsed.strftime("%Y-%m-%d %H:%M:%S"), "%H" not in date_format
         except ValueError:
             continue
 
-    return ""
+    return "", False
 
 
 def build_movie_events(raw_events):
@@ -72,7 +76,7 @@ def build_movie_events(raw_events):
         if not event_id or event_id in seen_ids:
             continue
 
-        start_date = normalize_start_date(event.get("evntStartDt"))
+        start_date, date_only = _parse_start_date(event.get("evntStartDt"))
         if not start_date:
             print(f"[CGV] 시작일 형식을 해석할 수 없어 제외합니다 (ID: {event_id})")
             continue
@@ -94,6 +98,7 @@ def build_movie_events(raw_events):
                 theater="CGV",
                 title=movie_title,
                 startDate=start_date,
+                timeUnknown=date_only,
                 url=f"https://cgv.co.kr/evt/eventDetail?evntNo={event_id}",
                 imageUrl=image_url,
                 category=category_name,

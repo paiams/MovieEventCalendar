@@ -132,6 +132,16 @@ class CgvCrawlerTest(unittest.TestCase):
             events[0].imageUrl,
         )
 
+    def test_date_only_is_not_explicit_midnight(self):
+        from check_direct import verify
+        values = ['20260727', '2026.07.27', '2026-07-27', '20260727000000', '2026-07-27 00:00:00']
+        for i, value in enumerate(values):
+            with self.subTest(value=value):
+                events = build_movie_events([dict(evntNo='1', evntNm='스피드 쿠폰', evntStartDt=value)])
+                self.assertIs(events[0].timeUnknown, i < 3)
+                expected = ' date-only' if i < 3 else 'T00:00:00'
+                self.assertIn('2026-07-27' + expected, verify('CGV', 'CGV', 'cgv-1', events))
+
     def test_normalizes_supported_date_formats(self):
         self.assertEqual(
             "2026-07-29 14:00:00",
