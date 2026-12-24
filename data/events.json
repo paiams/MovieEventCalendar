@@ -138,5 +138,25 @@
     "imageUrl": "https://img.megabox.co.kr/SharedImg/event/2026/12/22/o0A1Y1zGqG3Cl306nUQsdzCBWmqChQOv.jpg",
     "category": "빵원티켓",
     "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25199",
+    "theater": "LOTTECINEMA",
+    "title": "신병 더 무비: 군병원에 귀신이 산다",
+    "startDate": "2026-12-28 11:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202612/25199_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25295",
+    "theater": "LOTTECINEMA",
+    "title": "실연당한 사람들을 위한 일곱 시 조찬모임",
+    "startDate": "2026-12-28 14:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202612/25295_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
   }
 ]
