@@ -158,5 +158,15 @@
     "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202612/25295_201_1.jpg",
     "category": "무비싸다구",
     "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25168",
+    "theater": "LOTTECINEMA",
+    "title": "뽀로로 극장판 하늘도시 대모험",
+    "startDate": "2026-12-29 14:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202701/25168_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
   }
 ]
