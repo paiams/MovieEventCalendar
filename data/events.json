@@ -178,5 +178,35 @@
     "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202612/25356_201_1.jpg",
     "category": "무비싸다구",
     "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25369",
+    "theater": "LOTTECINEMA",
+    "title": "고딩형사",
+    "startDate": "2026-12-31 11:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202701/25369_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25295",
+    "theater": "LOTTECINEMA",
+    "title": "실연당한 사람들을 위한 일곱 시 조찬모임",
+    "startDate": "2026-12-31 14:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202612/25295_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25171",
+    "theater": "LOTTECINEMA",
+    "title": "쥬만지: 오픈 월드",
+    "startDate": "2026-12-31 16:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202701/25171_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
   }
 ]
