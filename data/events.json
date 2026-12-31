@@ -198,5 +198,35 @@
     "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202701/25171_201_1.jpg",
     "category": "무비싸다구",
     "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25365",
+    "theater": "LOTTECINEMA",
+    "title": "그랑프리 오브 유럽: 레이싱 대소동",
+    "startDate": "2027-01-04 11:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202701/25365_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25317",
+    "theater": "LOTTECINEMA",
+    "title": "와일드우드",
+    "startDate": "2027-01-04 14:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202701/25317_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
+  },
+  {
+    "id": "lotte-201210016922014-25403",
+    "theater": "LOTTECINEMA",
+    "title": "모두의 행복을 위해",
+    "startDate": "2027-01-04 16:00:00",
+    "url": "https://www.lottecinema.co.kr/NLCMW/Event/EventTemplateSpeedMulti?eventId=201210016922014",
+    "imageUrl": "https://cf.lottecinema.co.kr//Media/MovieFile/MovieImg/202701/25403_201_1.jpg",
+    "category": "무비싸다구",
+    "timeUnknown": false
   }
 ]
